@@ -1,0 +1,8 @@
+package com.election.dao;
+
+public class ExpenseDao {
+	static Connection con = null;
+    static PreparedStatement pst = null;
+    static ResultSet rs = null;
+
+}

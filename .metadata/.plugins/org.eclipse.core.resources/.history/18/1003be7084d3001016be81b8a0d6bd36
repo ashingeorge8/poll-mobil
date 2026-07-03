@@ -1,0 +1,20 @@
+<%@include file="AdminHeader.jsp"%>
+<%@ page import="com.election.dao.DriverDao"%>
+<%@ page import="com.election.beans.DriverBean"%>
+<%@ page import= "java.util.List"%>
+<%@ page import= "java.util.ArrayList"%> 
+<%
+	String v= request.getParameter("v");
+	String caption = "";
+
+	if (v != null) {
+    if (v.equals("1")) caption = "Already Exist!";
+    else if (v.equals("2")) caption = "Inserted Successfully!";
+    else if (v.equals("3")) caption = "OOPS! Please try again!";
+    else if (v.equals("4")) caption = "Updated Successfully!";
+    else if (v.equals("5")) caption = "Deleted Successfully!";
+}
+%>
+<%
+    List<DriverBean> list = DriverDao.listOwners(); 		
+%>  

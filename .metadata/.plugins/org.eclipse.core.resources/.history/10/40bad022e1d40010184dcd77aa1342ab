@@ -1,0 +1,48 @@
+<%@include file="AdminHeader.jsp"%>
+<%@ page import="java.util.List" %>
+<%@ page import="com.election.beans.PaymentBean" %>
+<%@ page import="com.election.dao.PaymnetDao" %>
+
+<%
+    List<PaymentBean> paymentList = PaymnetDao.getPayments();
+%>
+
+<br><br><br>
+
+<div class="container">
+
+    <h2>Payment Reports</h2>
+
+    <div class="section-box">
+        <table class="styled-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Vehicle No</th>
+                    <th>Paid Amount</th>
+                    <th>Payment Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <% if (paymentList != null && !paymentList.isEmpty()) {
+                       for (PaymentBean pb : paymentList) { %>
+                    <tr>
+                        <td><%= pb.getBillingId() %></td>
+                        <td><%= pb.getVehicleNo() %></td>
+                        <td><%= pb.getPaidAmount() %></td>
+                        <td><%= pb.getPaymentDate() %></td>
+                    </tr>
+                <%   }
+                   } else { %>
+                    <tr>
+                        <td colspan="4" style="text-align:center;">No payment records found</td>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<%@include file="../footer.html"%>

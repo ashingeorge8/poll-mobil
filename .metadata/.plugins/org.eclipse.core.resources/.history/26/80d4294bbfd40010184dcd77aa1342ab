@@ -1,0 +1,22 @@
+<%@ include file="AdminHeader.jsp" %>
+<%@ page import="com.election.dao.VehicleDao" %>
+<%@ page import="com.election.beans.VehicleBean" %>
+<%@ page import="java.util.List" %>
+
+<h2>Generate Payment</h2>
+
+<form action="adminPaymentProcess.jsp" method="post">
+
+    <label>Select Vehicle</label>
+    <select name="vehicleId">
+        <option value="">-- Select Vehicle --</option>
+        <% for(VehicleBean vb : VehicleDao.getVehicle()) { %>
+            <option value="<%= vb.getVehicleId() %>">
+                <%= vb.getVehicleNo() %>
+            </option>
+        <% } %>
+    </select>
+
+    <br><br>
+    <input type="submit" value="Fetch Details">
+</form>

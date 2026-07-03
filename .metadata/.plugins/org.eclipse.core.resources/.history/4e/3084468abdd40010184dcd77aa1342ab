@@ -1,0 +1,57 @@
+package com.election.dao;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
+import com.election.beans.kmRateBean;
+
+public class kmRateDao {
+	static Connection con = null;  
+	static PreparedStatement pst = null;
+	static ResultSet rs = null;
+	static boolean flag = false;
+	
+	//-------------------------------------------------------------------------------------------	
+		public static Connection getDbConnection() throws SQLException {
+			Connection conn=null;
+			try {
+				DBDAO.connect();
+				conn=DBDAO.getDbCon();
+			}catch(ClassNotFoundException ex) { //this exception is for libraries(external jar)
+				ex.printStackTrace();
+			} catch(SQLException e) {
+				e.printStackTrace();
+			}
+			return conn;
+		}
+	//----------------------------------------------------------------------------------------------------------------	
+		public static List<kmRateBean> getAllRates() {
+	        List<kmRateBean> list = new ArrayList<>();
+
+	        try {
+	            con = getDbConnection();
+	            pst = con.prepareStatement(
+	                "SELECT * FROM km_rate_master ORDER BY year DESC"
+	            );
+	            rs = pst.executeQuery();
+
+	            while (rs.next()) {
+	                kmRateBean kr = new kmRateBean();
+	                kr.setRateId(rs.getInt("id"));
+	                kr.setYear(rs.getInt("year"));
+	                kr.setKmRate(rs.getDouble("rate"));
+	                list.add(kr);
+	            }
+
+	        } catch (Exception e) {
+	            e.printStackTrace();
+	        }
+
+	        return list;
+	    }
+	}
+

@@ -1,0 +1,202 @@
+package com.election.dao;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
+public class PaymnetDao {
+	static Connection con = null;  
+	static PreparedStatement pst = null;
+	static ResultSet rs = null;
+	static boolean flag = false;
+	
+	//-------------------------------------------------------------------------------------------	
+		public static Connection getDbConnection() throws SQLException {
+			Connection conn=null;
+			try {
+				DBDAO.connect();
+				conn=DBDAO.getDbCon();
+			}catch(ClassNotFoundException ex) { //this exception is for libraries(external jar)
+				ex.printStackTrace();
+			} catch(SQLException e) {
+				e.printStackTrace();
+			}
+			return conn;
+		}
+	//----------------------------------------------------------------------------------------------------------------	
+		
+	public static int getTotalKm(int vehicleId) {
+        int km = 0;
+        try {
+            Connection con = DBConnection.getConnection();
+            String sql = "SELECT SUM(actual_km) FROM daily_route WHERE vehicle_id=?";
+            PreparedStatement ps = con.prepareStatement(sql);
+            ps.setInt(1, vehicleId);
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                km = rs.getInt(1);
+            }
+
+        } catch (Exception e) { e.printStackTrace(); }
+        return km;
+    }
+
+
+    // 2️⃣ Fetch Approved Expense
+    public static double getApprovedExpense(int vehicleId) {
+        double exp = 0;
+        try {
+            Connection con = DBConnection.getConnection();
+            String sql = "SELECT SUM(amount) FROM expense WHERE vehicle_id=? AND status='APPROVED'";
+            PreparedStatement ps = con.prepareStatement(sql);
+            ps.setInt(1, vehicleId);
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) exp = rs.getDouble(1);
+
+        } catch (Exception e) { e.printStackTrace(); }
+        return exp;
+    }
+
+
+    // 3️⃣ Fetch KM Rate from km_rate_master (assuming only 1 active rate)
+    public static double getKmRate() {
+        double rate = 0;
+        try {
+            Connection con = DBConnection.getConnection();
+            String sql = "SELECT km_rate FROM km_rate_master ORDER BY rate_id DESC LIMIT 1";
+            PreparedStatement ps = con.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) rate = rs.getDouble("km_rate");
+
+        } catch (Exception e) { e.printStackTrace(); }
+        return rate;
+    }
+
+
+    // 4️⃣ Fetch previous payable (remaining amount from last billing)
+    public static double getPreviousPayable(int vehicleId) {
+        double remain = 0;
+        try {
+            Connection con = DBConnection.getConnection();
+            String sql = "SELECT remaining FROM billing_master WHERE vehicle_id=? ORDER BY billing_id DESC LIMIT 1";
+            PreparedStatement ps = con.prepareStatement(sql);
+            ps.setInt(1, vehicleId);
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) remain = rs.getDouble("remaining");
+
+        } catch (Exception e) { e.printStackTrace(); }
+        return remain;
+    }
+
+
+    // 5️⃣ Fetch total paid amount
+    public static double getTotalPaid(int vehicleId) {
+        double paid = 0;
+        try {
+            Connection con = DBConnection.getConnection();
+            String sql = "SELECT SUM(paid_amount) FROM billing_history WHERE vehicle_id=?";
+            PreparedStatement ps = con.prepareStatement(sql);
+            ps.setInt(1, vehicleId);
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) paid = rs.getDouble(1);
+
+        } catch (Exception e) { e.printStackTrace(); }
+        return paid;
+    }
+
+
+    // 6️⃣ Calculate Full Billing
+    public static BillingBean calculateBilling(int vehicleId) {
+        
+        BillingBean b = new BillingBean();
+
+        int totalKm = getTotalKm(vehicleId);
+        double kmRate = getKmRate();
+        double kmAmount = totalKm * kmRate;
+
+        double expense = getApprovedExpense(vehicleId);
+        double previous = getPreviousPayable(vehicleId);
+
+        double payable = previous + expense + kmAmount;
+        double paid = getTotalPaid(vehicleId);
+        double remain = payable - paid;
+
+        b.setVehicleId(vehicleId);
+        b.setTotalKm(totalKm);
+        b.setKmRate(kmRate);
+        b.setKmAmount(kmAmount);
+        b.setExpenseAmount(expense);
+        b.setPreviousPayable(previous);
+        b.setTotalPayable(payable);
+        b.setPaidAmount(paid);
+        b.setRemainingAmount(remain);
+
+        return b;
+    }
+
+
+    // 7️⃣ Save Payment (billingProcess.jsp)
+    public static boolean savePayment(int vehicleId, double paidAmount, double remaining, String date) {
+        boolean flag = false;
+        try {
+            Connection con = DBConnection.getConnection();
+
+            // Insert into history
+            String sql1 = "INSERT INTO billing_history(vehicle_id, paid_amount, payment_date) VALUES (?, ?, ?)";
+            PreparedStatement ps1 = con.prepareStatement(sql1);
+            ps1.setInt(1, vehicleId);
+            ps1.setDouble(2, paidAmount);
+            ps1.setString(3, date);
+            ps1.executeUpdate();
+
+            // Insert/update master
+            String sql2 = "INSERT INTO billing_master(vehicle_id, remaining) VALUES (?, ?)";
+            PreparedStatement ps2 = con.prepareStatement(sql2);
+            ps2.setInt(1, vehicleId);
+            ps2.setDouble(2, remaining);
+            ps2.executeUpdate();
+
+            flag = true;
+
+        } catch (Exception e) { e.printStackTrace(); }
+
+        return flag;
+    }
+
+
+    // 8️⃣ Show Billing History
+    public static List<BillingBean> getBillingHistory(int vehicleId) {
+
+        List<BillingBean> list = new ArrayList<>();
+
+        try {
+            Connection con = DBConnection.getConnection();
+            String sql = "SELECT * FROM billing_history WHERE vehicle_id=? ORDER BY billing_id DESC";
+            PreparedStatement ps = con.prepareStatement(sql);
+            ps.setInt(1, vehicleId);
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                BillingBean b = new BillingBean();
+                b.setBillingId(rs.getInt("billing_id"));
+                b.setVehicleId(rs.getInt("vehicle_id"));
+                b.setPaidAmount(rs.getDouble("paid_amount"));
+                b.setPaymentDate(rs.getString("payment_date"));
+
+                list.add(b);
+            }
+
+        } catch (Exception e) { e.printStackTrace(); }
+
+        return list;
+    }
+
+}
+    
+}

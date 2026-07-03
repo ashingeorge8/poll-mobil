@@ -1,0 +1,68 @@
+package com.election.dao;
+
+public class PaymnetDao {
+	private int paymentId;
+    private int vehicleId;
+    private double totalKm;
+    private double totalExpense;
+    private double rate;
+    private double kmAmount;
+    private double grandTotal;
+    private double paidAmount;
+    private double balance;
+	public int getPaymentId() {
+		return paymentId;
+	}
+	public void setPaymentId(int paymentId) {
+		this.paymentId = paymentId;
+	}
+	public int getVehicleId() {
+		return vehicleId;
+	}
+	public void setVehicleId(int vehicleId) {
+		this.vehicleId = vehicleId;
+	}
+	public double getTotalKm() {
+		return totalKm;
+	}
+	public void setTotalKm(double totalKm) {
+		this.totalKm = totalKm;
+	}
+	public double getTotalExpense() {
+		return totalExpense;
+	}
+	public void setTotalExpense(double totalExpense) {
+		this.totalExpense = totalExpense;
+	}
+	public double getRate() {
+		return rate;
+	}
+	public void setRate(double rate) {
+		this.rate = rate;
+	}
+	public double getKmAmount() {
+		return kmAmount;
+	}
+	public void setKmAmount(double kmAmount) {
+		this.kmAmount = kmAmount;
+	}
+	public double getGrandTotal() {
+		return grandTotal;
+	}
+	public void setGrandTotal(double grandTotal) {
+		this.grandTotal = grandTotal;
+	}
+	public double getPaidAmount() {
+		return paidAmount;
+	}
+	public void setPaidAmount(double paidAmount) {
+		this.paidAmount = paidAmount;
+	}
+	public double getBalance() {
+		return balance;
+	}
+	public void setBalance(double balance) {
+		this.balance = balance;
+	}
+    
+}

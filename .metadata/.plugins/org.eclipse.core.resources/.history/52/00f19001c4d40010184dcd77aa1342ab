@@ -1,0 +1,101 @@
+<%@include file="AdminHeader.jsp"%>
+<%@ page import="java.util.List" %>
+<%@ page import="com.election.dao.VehicleDao" %>
+<%@ page import="com.election.beans.VehicleBean" %>
+<%@ page import="com.election.dao.PaymnetDao" %>
+<%@ page import="com.election.beans.PaymentBean" %>
+
+<%
+
+List<VehicleBean> vehicles = VehicleDao.getVehicle();
+
+String vehicleIdParam = request.getParameter("vehicleId");
+PaymentBean bill = null;
+
+if (vehicleIdParam != null && !vehicleIdParam.equals("")) {
+    int vehicleId = Integer.parseInt(vehicleIdParam);
+
+    // Fetch & calculate billing data from DB
+    bill = BillingDAO.calculateAdminBilling(vehicleId);
+}
+
+
+    if (v != null) {
+        if (v.equals("1")) caption = "Already Exist!";
+        else if (v.equals("2")) caption = "Payment Successful!";
+        else if (v.equals("3")) caption = "OOPS! Please try again!";
+    }
+
+    List<VehicleBean> vlist = VehicleDao.getVehicle();
+   // List<PaymentBean> plist = PaymentDao.listPayments();   // NEW FUNCTION
+%>
+
+<br><br><br>
+<div class="container">
+
+<h2>Vehicle Payment</h2>
+<div class="section-box">
+
+    <form method="post" action="adminPaymentProcess.jsp">
+
+        <label>Select Vehicle</label>
+        <select name="vehicleId">
+            <option value="">-- Select Vehicle --</option>
+
+            <% for(VehicleBean vb : vlist){ %>
+                <option value="<%= vb.getVehicleId() %>">
+                    <%= vb.getVehicleNo() %>
+                </option>
+            <% } %>
+
+        </select><br>
+
+        <input type="submit" value="FETCH DETAILS">
+
+    </form>
+
+</div>
+
+<div class="alert-msg"><%= caption %></div>
+
+<h2>Payment History</h2>
+
+<div class="section-box">
+    <table class="styled-table">
+        <thead>
+            <tr>
+                <th>Payment ID</th>
+                <th>Vehicle</th>
+                <th>Total KM</th>
+                <th>Expense</th>
+                <th>Rate</th>
+                <th>KM Amount</th>
+                <th>Grand Total</th>
+                <th>Paid</th>
+                <th>Balance</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <% for(PaymentBean pb : plist){ %>
+                <tr>
+                    <td><%= pb.getPaymentId() %></td>
+                    <td><%= pb.getVehicleId() %></td>
+                    <td><%= pb.getTotalKm() %></td>
+                    <td><%= pb.getTotalExpense() %></td>
+                    <td><%= pb.getRate() %></td>
+                    <td><%= pb.getKmAmount() %></td>
+                    <td><%= pb.getGrandTotal() %></td>
+                    <td><%= pb.getPaidAmount() %></td>
+                    <td><%= pb.getBalance() %></td>
+                    <td><%= pb.getDate() %></td>
+                </tr>
+            <% } %>
+        </tbody>
+    </table>
+</div>
+
+</div>
+
+<%@include file="../footer.html"%>

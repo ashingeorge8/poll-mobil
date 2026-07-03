@@ -1,0 +1,45 @@
+<%@include file="OwnerHeader.jsp"%>
+<%@ page import= "java.util.List"%>
+<%@ page import= "java.util.ArrayList"%> 
+<%@ page import="com.election.dao.VehicleAllocationDao"%>
+<%@ page import="com.election.dao.ExpenseDao"%>
+<%@ page import="com.election.beans.VehicleAllocationBean"%>
+<%@ page import="com.election.beans.ExpenseBean"%>
+<%
+	String v= request.getParameter("v");
+	String caption = "";
+
+	if (v != null) {
+    if (v.equals("1")) caption = "Already Exist!";
+    else if (v.equals("2")) caption = "Inserted Successfully!";
+    else if (v.equals("3")) caption = "OOPS! Please try again!";
+    else if (v.equals("4")) caption = "Updated Successfully!";
+    else if (v.equals("5")) caption = "Deleted Successfully!";
+}
+
+int ownerId = Integer.parseInt(session.getAttribute("ownerId").toString());
+    List<VehicleAllocationBean> listAlloc = VehicleAllocationDao.getAllocatedVehiclesByOwner(ownerId);
+    
+    //List<ExpenseBean> listExp = ExpenseDao.getExpensesByOwner(ownerId);
+%>
+<script>
+function validateExpense() {
+    if (document.expenseForm.allocationId.value == "") {
+        alert("Please select Vehicle");
+        return false;
+    }
+    if (document.expenseForm.expenseDate.value == "") {
+        alert("Please select Date");
+        return false;
+    }
+    if (document.expenseForm.category.value == "") {
+        alert("Please select Category");
+        return false;
+    }
+    if (document.expenseForm.amount.value == "") {
+        alert("Please enter Amount");
+        return false;
+    }
+    return true;
+}
+</script>

@@ -1,0 +1,8 @@
+INDEX VERSION 1.4+C:\luminar\poll-mobil\.metadata\.plugins\org.eclipse.wst.jsdt.core\indexes
+2414766697.index
+2774468117.index
+4195031478.index
+1503634270.index
+2866663904.index
+1087128300.index
+1035420910.index

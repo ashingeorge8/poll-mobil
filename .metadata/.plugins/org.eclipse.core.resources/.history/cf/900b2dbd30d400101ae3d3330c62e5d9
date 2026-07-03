@@ -1,0 +1,9 @@
+<%@include file="AdminHeader.jsp"%>
+<%@ page import="java.util.List"%>
+<%@ page import="java.util.ArrayList"%>
+<%@ page import="com.election.dao.VehicleDao" %>
+<%@ page import="com.election.beans.VehicleBean" %>
+
+<%
+   // List<VehicleBean> list = VehicleDao.//getAllVehicles();
+%>

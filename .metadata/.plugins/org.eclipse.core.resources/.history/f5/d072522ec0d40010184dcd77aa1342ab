@@ -1,0 +1,46 @@
+<%@ page import="com.election.dao.PaymnetDao" %>
+<%@ page import="com.election.beans.PaymentBean" %>
+
+<%
+    int vehicleId = Integer.parseInt(request.getParameter("vehicleId"));
+    double paidAmount = Double.parseDouble(request.getParameter("paid_amount"));
+
+    double totalKm = PaymnetDao.getUnpaidKm(vehicleId);
+    double totalExpense = PaymnetDao.getUnpaidExpense(vehicleId);
+
+    int year = java.time.Year.now().getValue();
+    double rate = PaymnetDao.getRate(year);
+
+    double totalKmAmount = totalKm * rate;
+    double totalAmount = totalKmAmount + totalExpense;
+
+    double remaining = totalAmount - paidAmount;
+    if (remaining < 0) remaining = 0;
+
+    // Prepare Bean
+    PaymentBean pb = new PaymentBean();
+    pb.setVehicleId(vehicleId);
+    pb.setTotalKm(totalKm);
+    pb.setTotalExpense(totalExpense);
+    pb.setRate(rate);
+    pb.setTotalAmount(totalAmount);
+    pb.setPaidAmount(paidAmount);
+    pb.setRemainingAmount(remaining);
+
+    int status = PaymnetDao.insertPayment(pb);
+
+    if (status > 0) {
+        // Insert billing entry
+        PaymnetDao.insertBillingHistory(pb.getPaymentId(), paidAmount);
+
+        // If fully paid -> mark km & expenses as PAID
+        if (remaining == 0) {
+        	PaymnetDao.markKmPaid(vehicleId);
+        	PaymnetDao.markExpensePaid(vehicleId);
+        }
+
+        response.sendRedirect("adminPayment.jsp?v=2");
+    } else {
+        response.sendRedirect("adminPayment.jsp?v=3");
+    }
+%>

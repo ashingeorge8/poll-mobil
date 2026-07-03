@@ -1,0 +1,146 @@
+<%@include file="AdminHeader.jsp"%>
+<%@ page import="java.util.List"%>
+<%@ page import="java.util.ArrayList"%>
+<%@ page import="com.election.beans.VehicleBean"%>
+<%@ page import="com.election.dao.VehicleDao"%>
+<%@ page import="com.election.dao.DriverDao"%>
+<%@ page import="com.election.beans.DriverBean"%>
+<%@ page import="com.election.dao.VehicleAllocationDao"%>
+<%@ page import="com.election.beans.VehicleAllocationBean"%>
+
+<%
+    String v = request.getParameter("v");
+    String caption = "";
+
+    if (v != null) {
+        if (v.equals("1")) caption = "Already Exist!";
+        else if (v.equals("2")) caption = "Inserted Successfully!";
+        else if (v.equals("3")) caption = "OOPS! Please try again!";
+        else if (v.equals("4")) caption = "Updated Successfully!";
+        else if (v.equals("5")) caption = "Deleted Successfully!";
+    }
+%>
+<script>
+    function valForm() {
+        if (document.quotation.ownerId.value == "") {
+            alert("Please select a owner");
+            return false;
+        }
+        if (document.quotation.vehicleId.value == "") {
+            alert("Please select a vehicle");
+            return false;
+        }
+        if (document.quotation.driverId.value == "") {
+            alert("Please select a driver");
+            return false;
+        }
+        if (document.quotation.location.value == "") {
+            alert("Please enter the location");
+            return false;
+        }
+        if (document.quotation.assignedOfficer.value == "") {
+            alert("Please enter the assigned officer");
+            return false;
+        }
+        return true;
+    }
+</script>
+<br><br><br>
+<div class="container">
+    <h2>Vehicle Allocation</h2>
+
+    <div class="section-box">
+    <form name="vehicleAlloc" method="post" action="AdminVehicleAllocationInsertAction.jsp">
+	<input type="hidden" name="doInsert" value="1">
+            <label>Select Owner</label>
+            <select name="ownerId" onchange="this.form.submit()">
+    <option value="">-- Select Owner --</option>
+    <%
+        List<OwnerBean> owners = OwnerDao.getOwners();
+        String ownerIdStr = request.getParameter("ownerId");
+        int ownerId = ownerIdStr == null ? 0 : Integer.parseInt(ownerIdStr);
+
+        for(OwnerBean o : owners){
+    %>
+        <option value="<%=o.getOwnerId()%>" <%= (o.getOwnerId()==ownerId ? "selected":"") %>>
+            <%= o.getName() %> 
+        </option>
+    <% } %>
+</select>
+<br><br>
+<label>Select Vehicle</label>
+<select name="vehicleId" onchange="this.form.submit()">
+    <option value="">-- Select Vehicle --</option>
+    <%
+        List<VehicleBean> vehicles = ownerId>0 ? VehicleDao.getVehiclesByOwner(ownerId) : new ArrayList<>();
+        String vehicleIdStr = request.getParameter("vehicleId");
+        int vehicleId = vehicleIdStr == null ? 0 : Integer.parseInt(vehicleIdStr);
+
+        for(VehicleBean vb : vehicles){
+    %>
+        <option value="<%=vb.getVehicleId()%>" <%= (vb.getVehicleId()==vehicleId ? "selected":"") %>>
+            <%= vb.getVehicleNo() %>
+        </option>
+    <% } %>
+</select>
+<br><br>
+<label>Select Driver</label>
+<select name="driverId">
+    <option value="">-- Select Driver --</option>
+    <%
+        List<DriverBean> drivers = vehicleId>0 ? DriverDao.getApprovedDriversByVehicle(vehicleId) : new ArrayList<>();
+        for(DriverBean d : drivers){
+    %>
+        <option value="<%=d.getDriverId()%>"><%= d.getName() %></option>
+    <% } %>
+</select>
+<br><br>
+<label>Location</label>
+            <input type="text" name="location"><br>
+
+            <label>Assigned Officer</label>
+            <input type="date" name="assignedOfficer"><br>
+
+           <input type="submit" name="saveBtn" value="SAVE" onclick="return valForm()">
+
+     </form>
+     </div>
+	<div class="alert-msg"><%= caption %></div>
+	<h2>Allocated Vehicles</h2>
+    <div class="section-box">
+        <table class="styled-table">
+            <thead>
+                <tr>
+                <th>ID</th>
+                    <th>Vehicle No</th>
+                    <th>Location</th>
+                    <th>Officer</th>
+                    <th>Edit</th>
+                    <th>Delete</th>
+                   </tr>
+            </thead>
+            <%
+    List<VehicleAllocationBean> list = VehicleAllocationDao.getAllAllocation();
+    for(VehicleAllocationBean a : list){
+        VehicleBean vb = VehicleDao.getVehiclesByOwner(a.getOwnerId())
+            .stream().filter(vh->vh.getVehicleId()==a.getVehicleId()).findFirst().orElse(null);
+%>
+ <tbody>
+	<tr>
+                    <td><%= a.getAllocationId() %></td>
+                    <td><%= vb.getVehicleNo() %></td>
+                    <td><%= a.getLocation() %></td>
+                    <td><%= a.getAssignedOfficer() %></td>
+
+                    <td><a class="action-btn" href="AdminVehicleAllocationEdit.jsp?vaId=<%= a.getAllocationId() %>">Edit</a></td>
+                    <td><a class="action-btn delete" href="AdminVehicleAllocationDelete.jsp?vaId=<%= a.getAllocationId() %>"
+                        onclick="return confirm('Delete?');">Delete</a></td>
+                </tr>
+               <% } %>
+              </tbody>
+        </table>
+    </div>
+</div>
+                  
+
+<%@include file="../footer.html"%>

@@ -1,0 +1,54 @@
+package com.election.dao;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
+import com.election.beans.VehicleAllocationBean;
+
+public class VehicleAllocationDao {
+	static Connection con = null;  
+	static PreparedStatement pst = null;
+	static ResultSet rs = null;
+	static boolean flag = false;
+	//-------------------------------------------------------------------------------------------	
+		public static Connection getDbConnection() throws SQLException {
+			Connection conn=null;
+			try {
+				DBDAO.connect();
+				conn=DBDAO.getDbCon();
+			}catch(ClassNotFoundException ex) { //this exception is for libraries(external jar)
+				ex.printStackTrace();
+			} catch(SQLException e) {
+				e.printStackTrace();
+			}
+			return conn;
+		}
+//-------------------------------------------------------------------------------------------	
+	public static List<VehicleAllocationBean> getAllAllocation() {
+        List<VehicleAllocationBean> list = new ArrayList<>();
+        try {
+            Connection con = getDbConnection();
+             pst = con.prepareStatement(
+                "SELECT * FROM vehicle_allocation");
+             rs = pst.executeQuery();
+
+            while(rs.next()) {
+                VehicleAllocationBean vb = new VehicleAllocationBean();
+                vb.setAllocationId(rs.getInt("allocation_id"));
+                vb.setOwnerId(rs.getInt("owner_id"));
+                vb.setVehicleId(rs.getInt("vehicle_id"));
+                vb.setDriverId(rs.getInt("driver_id"));
+                vb.setLocation(rs.getString("location"));
+                vb.setAssignedOfficer(rs.getString("assigned_officer"));
+                list.add(vb);
+            }
+        } catch(Exception e){ e.printStackTrace(); }
+        return list;
+    }
+
+
+}
